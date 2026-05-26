@@ -1024,23 +1024,14 @@ function buildRow(sym, d) {
     ${loading
       ? `<td><span class="loading-cell"></span></td>`.repeat(8)
       : `
-    // คอมเมนต์: ทำงานตามคำสั่งของบรรทัดถัดไป
     <td class="${priceCls}">${priceStr}</td>
-    // คอมเมนต์: ทำงานตามคำสั่งของบรรทัดถัดไป
     <td class="${change365Cls}">${change365Str}</td>
-    // คอมเมนต์: ทำงานตามคำสั่งของบรรทัดถัดไป
     <td class="${dayChangeCls}">${dayChange}</td>
-    // คอมเมนต์: ทำงานตามคำสั่งของบรรทัดถัดไป
     <td class="${dayPctCls}">${dayChangePct}</td>
-    // คอมเมนต์: ทำงานตามคำสั่งของบรรทัดถัดไป
     <td class="${d.high52 == null ? 'na' : ''}">${high52Str}</td>
-    // คอมเมนต์: ทำงานตามคำสั่งของบรรทัดถัดไป
     <td class="${d.low52  == null ? 'na' : ''}">${low52Str}</td>
-    // คอมเมนต์: ทำงานตามคำสั่งของบรรทัดถัดไป
     <td class="${return1yrCls}">${return1yrStr}</td>
-    // คอมเมนต์: ทำงานตามคำสั่งของบรรทัดถัดไป
     <td class="${peCls}">${peStr}</td>
-    // คอมเมนต์: ทำงานตามคำสั่งของบรรทัดถัดไป
     `}
     <td><button class="btn-remove" onclick="removeTicker('${escHtml(sym)}')" title="Remove">✕</button></td>
   `;
