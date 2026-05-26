@@ -342,6 +342,8 @@ html, body {
 .col-ticker   { width: 80px; }
 .col-name     { width: 160px; min-width: 100px; }
 .col-price    { width: 100px; }
+.col-support  { width: 100px; }
+.col-resistance { width: 110px; }
 .col-change365{ width: 110px; }
 .col-change   { width: 110px; }
 .col-changepct{ width: 80px; }

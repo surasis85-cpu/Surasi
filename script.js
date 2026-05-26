@@ -700,6 +700,16 @@ async function fetchTimeSeries(sym) {
   const change365  = newest - oldest;
   // คอมเมนต์: สร้างค่าคงที่สำหรับใช้งานในส่วนนี้
   const return1yr  = oldest !== 0 ? ((newest - oldest) / oldest) * 100 : null;
+  // คอมเมนต์: เลือกข้อมูลล่าสุด 60 แท่งเพื่อคำนวณแนวรับแนวต้าน
+  const recentLevels = values.slice(0, Math.min(60, values.length));
+  // คอมเมนต์: ดึงราคา low หรือ close ที่ใช้แทนแนวรับ
+  const supportVals = recentLevels.map(v => parseFloat(v.low ?? v.close)).filter(Number.isFinite);
+  // คอมเมนต์: ดึงราคา high หรือ close ที่ใช้แทนแนวต้าน
+  const resistanceVals = recentLevels.map(v => parseFloat(v.high ?? v.close)).filter(Number.isFinite);
+  // คอมเมนต์: หาแนวรับจากค่าต่ำสุดของช่วงล่าสุด
+  const support = supportVals.length ? Math.min(...supportVals) : null;
+  // คอมเมนต์: หาแนวต้านจากค่าสูงสุดของช่วงล่าสุด
+  const resistance = resistanceVals.length ? Math.max(...resistanceVals) : null;
  
   // คอมเมนต์: ทำงานตามคำสั่งของบรรทัดถัดไป
   // Merge into rowData
@@ -709,13 +719,17 @@ async function fetchTimeSeries(sym) {
   rowData[sym].change365  = change365;
   // คอมเมนต์: อัปเดตข้อมูลของ ticker ในหน่วยความจำ
   rowData[sym].return1yr  = return1yr;
+  // คอมเมนต์: อัปเดตแนวรับของ ticker ในหน่วยความจำ
+  rowData[sym].support    = support;
+  // คอมเมนต์: อัปเดตแนวต้านของ ticker ในหน่วยความจำ
+  rowData[sym].resistance = resistance;
   // คอมเมนต์: อัปเดตข้อมูลของ ticker ในหน่วยความจำ
   rowData[sym].tsLoaded   = true;
  
   // คอมเมนต์: ทำงานตามคำสั่งของบรรทัดถัดไป
   // Cache
   // คอมเมนต์: ทำงานตามคำสั่งของบรรทัดถัดไป
-  setTSCache(sym, { change365, return1yr, ts: Date.now() });
+  setTSCache(sym, { change365, return1yr, support, resistance, ts: Date.now() });
 // คอมเมนต์: ปิดบล็อกคำสั่งก่อนหน้า
 }
  
@@ -741,6 +755,8 @@ function getTSCache(sym) {
     if (!entry) return null;
     // คอมเมนต์: ตรวจสอบเงื่อนไขก่อนทำงานต่อ
     if (Date.now() - entry.ts > TS_CACHE_TTL_MS) return null;
+    // คอมเมนต์: บังคับ refresh cache รุ่นเก่าที่ยังไม่มีแนวรับแนวต้าน
+    if (entry.support == null || entry.resistance == null) return null;
     // คอมเมนต์: ส่งค่ากลับจากฟังก์ชันหรือหยุดการทำงาน
     return entry;
   // คอมเมนต์: ปิดบล็อกคำสั่งก่อนหน้า
@@ -815,6 +831,10 @@ function loadCachedData() {
         rowData[sym].change365 = tsAll[sym].change365;
         // คอมเมนต์: อัปเดตข้อมูลของ ticker ในหน่วยความจำ
         rowData[sym].return1yr  = tsAll[sym].return1yr;
+        // คอมเมนต์: อัปเดตแนวรับจาก cache
+        rowData[sym].support    = tsAll[sym].support;
+        // คอมเมนต์: อัปเดตแนวต้านจาก cache
+        rowData[sym].resistance = tsAll[sym].resistance;
         // คอมเมนต์: อัปเดตข้อมูลของ ticker ในหน่วยความจำ
         rowData[sym].tsLoaded   = true;
       // คอมเมนต์: ปิดบล็อกคำสั่งก่อนหน้า
@@ -963,6 +983,15 @@ function buildRow(sym, d) {
   // คอมเมนต์: ทำงานตามคำสั่งของบรรทัดถัดไป
   // ── 365-day change (from time_series)
   // คอมเมนต์: สร้างตัวแปรที่สามารถเปลี่ยนค่าได้
+  // คอมเมนต์: สร้างข้อความแนวรับเพื่อแสดงในตาราง
+  const supportStr = d.support != null ? fmtPrice(d.support) : NA;
+  // คอมเมนต์: กำหนด class ของแนวรับเมื่อไม่มีข้อมูล
+  const supportCls = d.support == null ? 'na' : '';
+  // คอมเมนต์: สร้างข้อความแนวต้านเพื่อแสดงในตาราง
+  const resistanceStr = d.resistance != null ? fmtPrice(d.resistance) : NA;
+  // คอมเมนต์: กำหนด class ของแนวต้านเมื่อไม่มีข้อมูล
+  const resistanceCls = d.resistance == null ? 'na' : '';
+
   let change365Str, change365Cls;
   // คอมเมนต์: ตรวจสอบเงื่อนไขก่อนทำงานต่อ
   if (d.change365 != null) {
@@ -1022,9 +1051,11 @@ function buildRow(sym, d) {
     <td class="td-ticker">${escHtml(sym)}</td>
     <td class="td-name" title="${nameStr}">${nameStr}</td>
     ${loading
-      ? `<td><span class="loading-cell"></span></td>`.repeat(8)
+      ? `<td><span class="loading-cell"></span></td>`.repeat(10)
       : `
     <td class="${priceCls}">${priceStr}</td>
+    <td class="${supportCls}">${supportStr}</td>
+    <td class="${resistanceCls}">${resistanceStr}</td>
     <td class="${change365Cls}">${change365Str}</td>
     <td class="${dayChangeCls}">${dayChange}</td>
     <td class="${dayPctCls}">${dayChangePct}</td>
