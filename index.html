@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Market Terminal</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="scanlines"></div>
+  <div class="noise"></div>
+
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">
+        <span class="logo-bracket">[</span>
+        <span class="logo-text">MARKET<span class="logo-accent">TERMINAL</span></span>
+        <span class="logo-bracket">]</span>
+      </div>
+      <div class="status-cluster">
+        <div class="status-pill" id="connection-status">
+          <span class="status-dot"></span>
+          <span class="status-label">CONNECTING</span>
+        </div>
+        <div class="market-status" id="market-status">
+          <span class="market-label">MKT</span>
+          <span class="market-value" id="market-value">—</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="last-updated" id="last-updated">LAST UPDATE: —</span>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="add-ticker-group">
+        <input
+          type="text"
+          id="ticker-input"
+          class="ticker-input"
+          placeholder="ADD SYMBOL: AAPL, BTC-USD…"
+          maxlength="12"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+        />
+        <button class="btn btn-add" id="add-btn" onclick="addTicker()">+ ADD</button>
+      </div>
+      <button class="btn btn-refresh" id="refresh-btn" onclick="manualRefresh()">
+        <span class="refresh-icon" id="refresh-icon">↻</span> REFRESH
+      </button>
+    </div>
+    <div class="toolbar-right">
+      <label class="setting-label">AUTO-REFRESH</label>
+      <div class="interval-group" id="interval-group">
+        <button class="interval-btn active" data-interval="0" onclick="setInterval_(0)">OFF</button>
+        <button class="interval-btn" data-interval="30" onclick="setInterval_(30)">30S</button>
+        <button class="interval-btn" data-interval="60" onclick="setInterval_(60)">1M</button>
+        <button class="interval-btn" data-interval="300" onclick="setInterval_(300)">5M</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="quota-warning hidden" id="quota-warning">
+    ⚠ Auto-refresh at that interval would exceed the free-plan quota for your watchlist size. Interval disabled.
+  </div>
+
+  <!-- API Key Modal -->
+  <div class="modal-backdrop hidden" id="api-modal">
+    <div class="modal">
+      <div class="modal-title">API KEY REQUIRED</div>
+      <div class="modal-body">
+        <p>Enter your <a href="https://twelvedata.com" target="_blank" rel="noopener">Twelve Data</a> API key to fetch live market data.</p>
+        <p class="modal-hint">You can also set it in <code>local-config.js</code> for persistence.</p>
+        <input type="text" id="api-key-input" class="api-key-input" placeholder="Paste API key here…" autocomplete="off" spellcheck="false" />
+        <div class="modal-actions">
+          <button class="btn btn-add" onclick="saveApiKey()">SAVE &amp; CONNECT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="main">
+    <div class="table-wrapper">
+      <table class="watchlist-table" id="watchlist-table">
+        <thead>
+          <tr>
+            <th class="col-ticker">TICKER</th>
+            <th class="col-name">NAME</th>
+            <th class="col-price">PRICE</th>
+            <th class="col-change365">365D CHANGE</th>
+            <th class="col-change">DAY'S CHANGE</th>
+            <th class="col-changepct">DAY %</th>
+            <th class="col-52h">52W HIGH</th>
+            <th class="col-52l">52W LOW</th>
+            <th class="col-1yr">1YR RETURN</th>
+            <th class="col-pe">P/E</th>
+            <th class="col-remove"></th>
+          </tr>
+        </thead>
+        <tbody id="watchlist-body">
+          <!-- rows injected by JS -->
+        </tbody>
+      </table>
+      <div class="empty-state hidden" id="empty-state">
+        <span class="empty-icon">◈</span>
+        <span>No symbols in watchlist. Add one above.</span>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>DATA: TWELVE DATA API</span>
+    <span class="footer-sep">·</span>
+    <span id="footer-plan">FREE PLAN: 8 REQ/MIN</span>
+    <span class="footer-sep">·</span>
+    <span>PRICES DELAYED UP TO 15 MIN ON FREE PLAN</span>
+  </footer>
+
+  <script src="local-config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

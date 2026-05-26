@@ -1,0 +1,3 @@
+window.APP_CONFIG = {
+  TWELVE_DATA_API_KEY: 'PASTE_KEY_HERE',
+};
